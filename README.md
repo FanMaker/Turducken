@@ -104,7 +104,8 @@ The checklist above represents the **minimum required for a certified integratio
 ## Usage
 
 First add the Fanmaker SDK to your project as a Swift Package, using
-`https://github.com/FanMaker/Turducken`:
+`https://github.com/FanMaker/Turducken`. Set the dependency rule to **Up to Next Major
+Version** from `4.1.0`, so you get 4.x fixes without a breaking upgrade:
 
 ![xcode1](https://user-images.githubusercontent.com/298020/120363801-2f743e00-c2d2-11eb-89fb-3fd273072d16.png)
 
