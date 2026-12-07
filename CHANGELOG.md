@@ -1,3 +1,7 @@
+### 4.1.1 - Unreleased
+#### Fixed
+- Links a Fanmaker page opens in a new window (`target="_blank"`, `window.open`) to one of the program's own hosts now load in the SDK's webview. 4.1.0 sent new-window links that leave those hosts to the system browser but still did nothing with the ones that stay, such as a Qualifio exit-screen button to the program's card-linking page. Android already loads these in place. Only `http`/`https` links to `*.fanmaker.com`, the site's host or a domain Fanmaker has configured for the site are loaded this way; anything else is handled as in 4.1.0.
+
 ### 4.1.0 - Unreleased
 #### Added
 - `FanMakerSDK.present(style:animated:completion:)`, `present(from:style:...)`, `dismiss()` and `isPresenting`. The SDK now puts its own screen on display and takes it down again, so a host no longer has to build, place or dismiss a view controller. Presents as a sheet by default, which matters: the login page draws no close control of its own, so a full-screen presentation leaves a fan who does not want to sign in with no way out. `.fullScreen` is available as an opt-in.

@@ -105,7 +105,7 @@ The checklist above represents the **minimum required for a certified integratio
 
 First add the Fanmaker SDK to your project as a Swift Package, using
 `https://github.com/FanMaker/Turducken`. Set the dependency rule to **Up to Next Major
-Version** from `4.1.0`, so you get 4.x fixes without a breaking upgrade:
+Version** from `4.1.1`, so you get 4.x fixes without a breaking upgrade:
 
 ![xcode1](https://user-images.githubusercontent.com/298020/120363801-2f743e00-c2d2-11eb-89fb-3fd273072d16.png)
 
@@ -567,7 +567,8 @@ Nothing is required from your app.
 
 **Links to other sites.** When a Fanmaker page opens a link outside your program's sites in
 a new window (`target="_blank"` or `window.open`), the SDK opens it in the system browser.
-Before 4.1.0 those links did nothing.
+Before 4.1.0 those links did nothing. A new-window link to one of your program's own sites
+loads in the webview (from 4.1.1; before, it did nothing).
 
 A link that opens in the same window stays in the webview, as before, so store checkouts and
 partner pages that Fanmaker opens in place keep the fan's session. Redirects, form posts and
