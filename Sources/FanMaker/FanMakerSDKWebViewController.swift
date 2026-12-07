@@ -130,15 +130,23 @@ open class FanMakerSDKWebViewController : UIViewController, WKScriptMessageHandl
 
         let opensANewWindow = navigationAction.targetFrame == nil
 
-        guard FanMakerSDK.ejectsToBrowser(opensANewWindow: opensANewWindow,
-                                          offFirstParty: self.sdk.shouldOpenInBrowser(url, from: webView.url)) else {
-            decisionHandler(.allow)
+        if FanMakerSDK.ejectsToBrowser(opensANewWindow: opensANewWindow,
+                                       offFirstParty: self.sdk.shouldOpenInBrowser(url, from: webView.url)) {
+            NSLog("FanMaker handing \(url.absoluteString) to the system browser: not a first-party host")
+            decisionHandler(.cancel)
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
             return
         }
 
-        NSLog("FanMaker handing \(url.absoluteString) to the system browser: not a first-party host")
-        decisionHandler(.cancel)
-        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        // A new window to one of our own hosts: the webview has no second
+        // window, so load it here, as Android does (4.1.1).
+        if opensANewWindow && self.sdk.loadsNewWindowInPlace(url) {
+            decisionHandler(.cancel)
+            webView.load(navigationAction.request)
+            return
+        }
+
+        decisionHandler(.allow)
     }
 
     public func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

@@ -42,7 +42,7 @@ public struct FanMakerSDKUserDefaults {
 
 public class FanMakerSDK {
     /// Sent as `X-FanMaker-SDK-Version` on every request. Bump it here only.
-    static let version = "4.1.0"
+    static let version = "4.1.1"
 
     public var firstLaunch : Bool = true
     public var finishedLaunching : Bool = false
@@ -241,6 +241,18 @@ public class FanMakerSDK {
               !["http", "https", "javascript", "data", "file", "about"].contains(scheme)
         else { return nil }
         return AuthSessionRequest(url: url, callbackScheme: scheme, shared: body["shared"] as? Bool == true)
+    }
+
+    /// Whether a new-window request (`target="_blank"`, `window.open`) loads in
+    /// the SDK's own webview: a web link to one of our hosts. 4.1.0 sent the
+    /// new-window links that leave our hosts to the system browser but still
+    /// dropped the ones that stay, since the webview has no second window to
+    /// open them in. A Qualifio exit-screen button to the program's own
+    /// card-linking page did nothing. Fails closed: before
+    /// the site's hosts are known, nothing is loaded in place.
+    func loadsNewWindowInPlace(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return false }
+        return isOwnHost(url.host)
     }
 
     /// A fanmaker.com host, the site's own host or one it allows. Fails closed.

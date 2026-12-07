@@ -32,22 +32,31 @@ final class ExternalLinkPolicyTests: XCTestCase {
     /// A webview showing `page`, which is what the policy reads as the tap's source.
     private final class Page: WKWebView {
         private let shown: URL?
+        private(set) var loaded: URL?
         init(_ page: String) {
             shown = URL(string: page)
             super.init(frame: .zero, configuration: WKWebViewConfiguration())
         }
         required init?(coder: NSCoder) { fatalError("unused") }
         override var url: URL? { shown }
+        override func load(_ request: URLRequest) -> WKNavigation? {
+            loaded = request.url
+            return nil
+        }
     }
 
     private func decide(_ tap: Tap, on page: String) -> WKNavigationActionPolicy? {
+        decide(tap, on: Page(page))
+    }
+
+    private func decide(_ tap: Tap, on page: Page) -> WKNavigationActionPolicy? {
         let sdk = FanMakerSDK()
         sdk.initialize(apiKey: "link-policy-\(UUID().uuidString)")
         sdk.updateBaseUrl("https://www.loiltyrewards.com")
         sdk.updateAllowedDomains(["www.loiltyrewards.com", "oilers.nux.fanmaker.com"])
         let controller = FanMakerSDKWebViewController(sdk: sdk)
         var decided: WKNavigationActionPolicy?
-        controller.webView(Page(page), decidePolicyFor: tap) { decided = $0 }
+        controller.webView(page, decidePolicyFor: tap) { decided = $0 }
         return decided
     }
 
@@ -72,5 +81,19 @@ final class ExternalLinkPolicyTests: XCTestCase {
     func testARedirectIsNeverEjected() {
         XCTAssertEqual(decide(Tap("https://partner.example.com/x", type: .other),
                               on: "https://www.loiltyrewards.com/home"), .allow)
+    }
+
+    // 4.1.1: a new window to one of our own pages loads here. 4.1.0 dropped it, so a
+    // Qualifio exit-screen "Link card" button to the program's card-linking page did nothing.
+    func testANewWindowToOurOwnPageLoadsInTheWebview() {
+        let page = Page("https://www.loiltyrewards.com/qualifio")
+        XCTAssertEqual(decide(Tap("https://www.loiltyrewards.com/card-linking", target: nil), on: page), .cancel)
+        XCTAssertEqual(page.loaded?.absoluteString, "https://www.loiltyrewards.com/card-linking")
+    }
+
+    func testANewWindowThatIsNotAWebLinkIsLeftAlone() {
+        let page = Page("https://www.loiltyrewards.com/qualifio")
+        XCTAssertEqual(decide(Tap("mailto:fan@example.com", target: nil), on: page), .allow)
+        XCTAssertNil(page.loaded)
     }
 }
